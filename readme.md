@@ -1,5 +1,10 @@
 # Running locally
 
+```sh
+corepack install
+nvm use
+```
+
 ## `./dev.vars`
 
 ```
