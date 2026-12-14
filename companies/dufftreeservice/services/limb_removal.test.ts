@@ -44,7 +44,7 @@ test(`dufftreeservice limb removal pricing: ${cases.length} cases`, () => {
 	for_each(cases, (arg) => {
 		const result = pricing(arg)
 
-		assert.ok(result.rounded_price_after_inflation.gte('300'))
+		assert.ok(result.rounded_price_after_inflation.gte('700'))
 
 		if (result.rounded_price_after_inflation.gt(highest_price_result.rounded_price_after_inflation)) {
 			highest_price_result = result

@@ -1,8 +1,10 @@
-import fnum from '#lib/fnum.ts'
+import fnum, { greatest_of } from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+
+const MINIMUM_PRICE = fnum('700')
 
 export const service_name = 'Tree Removal'
 
@@ -39,10 +41,13 @@ export const pricing = ({
 
 	const not_adjacent_to_street_increase = adjacent_to_street_or_alley ? fnum('0') : subtotal.times(fnum('0.3'))
 
-	const original_price = subtotal
-		.plus(branches_over_something_increase)
-		.plus(fence_increase)
-		.plus(not_adjacent_to_street_increase)
+	const original_price = greatest_of(
+		MINIMUM_PRICE,
+		subtotal
+			.plus(branches_over_something_increase)
+			.plus(fence_increase)
+			.plus(not_adjacent_to_street_increase),
+	)
 
 	const price_after_inflation = inflation_calculator(original_price)
 

@@ -7,7 +7,7 @@ import { assert_never } from '#lib/assert.ts'
 
 export const service_name = 'Limb removal'
 
-const MINIMUM_PRICE = fnum('300')
+const MINIMUM_PRICE = fnum('700')
 
 type LimbDiameter = '1-3 inches' | '3-5 inches' | '6-9 inches' | '10-13 inches' | '14+ inches'
 type SmallLimbDiameter = '1-3 inches' | '3-5 inches'

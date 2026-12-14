@@ -52,8 +52,8 @@ test(`dufftreeservice tree trimming pricing: ${cases.length} cases`, () => {
 		const result = pricing(arg)
 
 		assert.ok(
-			result.rounded_price_after_inflation.gte('200'),
-			`Price after inflation should be at least $200, got ${result.rounded_price_after_inflation.toString()} for ${JSON.stringify(arg)}`,
+			result.rounded_price_after_inflation.gte('700'),
+			`Price after inflation should be at least $700, got ${result.rounded_price_after_inflation.toString()} for ${JSON.stringify(arg)}`,
 		)
 		assert.ok(
 			result.original_price.lt('5000'),

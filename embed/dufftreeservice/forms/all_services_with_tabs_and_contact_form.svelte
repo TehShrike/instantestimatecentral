@@ -5,9 +5,6 @@
 	import LimbRemovalForm from './limb_removal_form.svelte'
 	import TreeRemovalForm from './tree_removal_form.svelte'
 	import TreeTrimmingForm from './tree_trimming_form.svelte'
-	import TreePlantingForm, {
-		additional_contact_form_fields as tree_planting_additional_contact_form_fields,
-	} from './tree_planting_form.svelte'
 	import send_estimate_email from '../send_estimate_email.ts'
 	import {
 		get_limb_removal_initial_args,
@@ -27,9 +24,7 @@
 		initial_tab_identifier?: ServiceProgrammaticName | null
 	} = $props()
 
-	const additional_contact_form_fields: Partial<Record<ServiceProgrammaticName, AdditionalField<string>[]>> = {
-		tree_planting: tree_planting_additional_contact_form_fields,
-	} as const
+	const additional_contact_form_fields: Partial<Record<ServiceProgrammaticName, AdditionalField<string>[]>> = {}
 
 	const tabs: Tab<ServiceProgrammaticName>[] = [
 		{
@@ -46,11 +41,6 @@
 			name: 'Tree Trimming',
 			content: tree_trimming_content,
 			identifier: 'tree_trimming',
-		},
-		{
-			name: 'Tree Planting',
-			content: tree_planting_content,
-			identifier: 'tree_planting',
 		},
 	]
 
@@ -100,11 +90,5 @@
 {#snippet tree_trimming_content()}
 	<VerticalColumnWithGap>
 		<TreeTrimmingForm pricing={services.tree_trimming.pricing} bind:pricing_args={pricing_args.tree_trimming} />
-	</VerticalColumnWithGap>
-{/snippet}
-
-{#snippet tree_planting_content()}
-	<VerticalColumnWithGap>
-		<TreePlantingForm pricing={services.tree_planting.pricing} bind:pricing_args={pricing_args.tree_planting} />
 	</VerticalColumnWithGap>
 {/snippet}

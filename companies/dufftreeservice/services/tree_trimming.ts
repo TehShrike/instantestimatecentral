@@ -1,9 +1,11 @@
-import fnum from '#lib/fnum.ts'
+import fnum, { greatest_of } from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { FinancialNumber } from 'financial-number'
 import type { PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+
+const MINIMUM_PRICE = fnum('700')
 
 export const service_name = 'Tree Trimming'
 
@@ -36,7 +38,10 @@ export const pricing = ({
 
 	const variety_adjustment = get_variety_adjustment({ tree_variety, subtotal })
 
-	const original_price = subtotal.plus(raise_canopy_increase).plus(pruned_by_arborist_discount).plus(variety_adjustment)
+	const original_price = greatest_of(
+		MINIMUM_PRICE,
+		subtotal.plus(raise_canopy_increase).plus(pruned_by_arborist_discount).plus(variety_adjustment),
+	)
 
 	const price_after_inflation = inflation_calculator(original_price)
 
