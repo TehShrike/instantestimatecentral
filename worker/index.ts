@@ -1,6 +1,7 @@
 import executor_handle_request from './executor.ts'
 import { is_success, is_interrupt } from './effecty_middleware.ts'
-import { error_response, error_to_string } from './response_helpers.ts'
+import { response, error_response, error_to_string } from './response_helpers.ts'
+import { get_structured_data_document } from '#lib/metadata/structured_data_document.ts'
 import type { Env } from './environment.ts'
 
 const prepend_path = (request: Request, path_prefix: string): Request => {
@@ -50,6 +51,18 @@ export default {
 		}
 
 		if (subdomain === 'embed') {
+			const structured_data_document = get_structured_data_document(url.pathname)
+
+			if (structured_data_document) {
+				return with_cache_headers(
+					response({
+						body: structured_data_document.body,
+						status: 200,
+						headers: { 'Content-Type': structured_data_document.content_type },
+					}),
+				)
+			}
+
 			return with_cache_headers(await env.ASSETS.fetch(prepend_path(request, '/embed')))
 		}
 

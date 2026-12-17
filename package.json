@@ -30,7 +30,6 @@
 		"test:unit": "node --test lib/**/*.test.ts embed/**/*.test.ts companies/**/*.test.ts",
 		"dev": "run-p dev:*",
 		"dev:build_demo_pages": "node generate_demo_pages.ts --dev",
-		"dev:build_metadata": "node generate_service_metadata.ts",
 		"dev:watch_forms": "node esbuild.forms.ts --watch",
 		"dev:reverse_proxy": "caddy run",
 		"dev_worker:setup_local_wrangler_config": "node setup_local_wrangler.ts",
@@ -44,7 +43,6 @@
 		"build:worker": "node esbuild.worker.ts",
 		"build:www": "node build_www.ts",
 		"build:build_demo_pages": "node generate_demo_pages.ts",
-		"build:metadata": "node generate_service_metadata.ts",
 		"postinstall": "mkdir -p build"
 	},
 	"devDependencies": {
