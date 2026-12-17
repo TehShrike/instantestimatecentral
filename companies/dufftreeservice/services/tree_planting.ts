@@ -4,6 +4,7 @@ import { exact, is_number, object, one_of, type Validator } from '#lib/validator
 import type { FinancialNumber } from 'financial-number'
 import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+import type { NonEmptyArray } from '#lib/array.ts'
 
 export const service_name = 'Tree Planting'
 export const structured_data_service_type = 'Tree Planting'
@@ -80,7 +81,7 @@ export const default_pricing_args: TreePlantingPricingArguments = {
 	number_of_trees: 1,
 }
 
-export const structured_data_pricing_examples: readonly TreePlantingPricingArguments[] = [
+export const structured_data_pricing_examples: NonEmptyArray<TreePlantingPricingArguments> = [
 	{ tree_size: '1 gallon', number_of_trees: 1 },
 	default_pricing_args,
 	{ tree_size: '7 gallons', number_of_trees: 1 },

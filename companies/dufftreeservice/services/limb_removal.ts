@@ -3,6 +3,7 @@ import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+import type { NonEmptyArray } from '#lib/array.ts'
 import { assert_never } from '#lib/assert.ts'
 
 export const service_name = 'Limb removal'
@@ -194,7 +195,7 @@ export const default_pricing_args: LimbRemovalPricingArguments = {
 	easy_to_haul_out: true,
 }
 
-export const structured_data_pricing_examples: readonly LimbRemovalPricingArguments[] = [
+export const structured_data_pricing_examples: NonEmptyArray<LimbRemovalPricingArguments> = [
 	default_pricing_args,
 	{
 		is_it_broken: false,

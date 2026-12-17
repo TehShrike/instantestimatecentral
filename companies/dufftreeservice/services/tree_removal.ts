@@ -3,6 +3,7 @@ import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+import type { NonEmptyArray } from '#lib/array.ts'
 
 const MINIMUM_PRICE = fnum('700')
 
@@ -136,7 +137,7 @@ export const default_pricing_args: TreeRemovalPricingArguments = {
 	adjacent_to_street_or_alley: true,
 }
 
-export const structured_data_pricing_examples: readonly TreeRemovalPricingArguments[] = [
+export const structured_data_pricing_examples: NonEmptyArray<TreeRemovalPricingArguments> = [
 	{
 		tree_diameter: '6-10 inches',
 		branches_over_something: 'nothing underneath',

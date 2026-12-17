@@ -1,7 +1,8 @@
 import type { FinancialNumber } from 'financial-number'
 import type { Company, Service } from '#companies/companies.js'
 import type { SchemaProviderType } from './provider_type.ts'
-import { for_each, map } from '#lib/array.ts'
+import { map } from '#lib/array.ts'
+import { greatest_of, least_of } from '#lib/fnum.ts'
 
 export type SchemaOffer = {
 	'@type': 'Offer'
@@ -32,56 +33,49 @@ export type SchemaServiceJsonLd = {
 	}
 }
 
+type StructuredDataCompany = Pick<
+	Company<string, any, any>,
+	'company_name' | 'structured_data_provider_url' | 'provider_type'
+>
+
+type ServiceJsonLdArguments<EstimateArgs> = {
+	company: StructuredDataCompany
+	service: Service<EstimateArgs>
+}
+
+type EvaluatedExample<EstimateArgs> = {
+	args: EstimateArgs
+	price: FinancialNumber
+}
+
 const build_business_id = (structured_data_provider_url: string): string =>
 	structured_data_provider_url.endsWith('/')
 		? `${structured_data_provider_url}#business`
 		: `${structured_data_provider_url}/#business`
 
-const get_price_bounds = (prices: FinancialNumber[]): { low_price: FinancialNumber; high_price: FinancialNumber } => {
-	let low_price = prices[0]!
-	let high_price = prices[0]!
-
-	for_each(prices.slice(1), (price) => {
-		if (price.lt(low_price)) {
-			low_price = price
-		}
-		if (price.gt(high_price)) {
-			high_price = price
-		}
-	})
-
-	return { low_price, high_price }
-}
-
-export const generate_service_json_ld = ({
+export const generate_service_json_ld = <EstimateArgs>({
 	company,
 	service,
-}: {
-	company: Pick<Company<any, any, any>, 'company_name' | 'structured_data_provider_url' | 'provider_type'>
-	service: Service<any>
-}): SchemaServiceJsonLd => {
-	if (service.structured_data_pricing_examples.length === 0) {
-		throw new Error(`Service "${service.service_name}" must define at least one structured_data_pricing_examples entry`)
-	}
-
-	const evaluated_examples = map(service.structured_data_pricing_examples, (args) => ({
+}: ServiceJsonLdArguments<EstimateArgs>): SchemaServiceJsonLd => {
+	const evaluate_example = (args: EstimateArgs): EvaluatedExample<EstimateArgs> => ({
 		args,
 		price: service.pricing(args).rounded_price_after_inflation,
-	}))
+	})
 
-	const { low_price, high_price } = get_price_bounds(map(evaluated_examples, ({ price }) => price))
+	const [first_example, ...other_examples] = service.structured_data_pricing_examples
+	const first_evaluated_example = evaluate_example(first_example)
+	const other_evaluated_examples = map(other_examples, evaluate_example)
+	const other_prices = map(other_evaluated_examples, ({ price }) => price)
 
-	const offers: SchemaOffer[] = map(evaluated_examples, ({ args, price }) => {
-		const { name, description } = service.structured_data_example_argument_descriptions(args)
-
-		return {
+	const offers = map(
+		[first_evaluated_example, ...other_evaluated_examples],
+		({ args, price }): SchemaOffer => ({
 			'@type': 'Offer',
-			name,
-			description,
+			...service.structured_data_example_argument_descriptions(args),
 			price: price.toString(0),
 			priceCurrency: 'USD',
-		}
-	})
+		}),
+	)
 
 	return {
 		'@context': 'https://schema.org',
@@ -97,18 +91,17 @@ export const generate_service_json_ld = ({
 		offers: {
 			'@type': 'AggregateOffer',
 			priceCurrency: 'USD',
-			lowPrice: low_price.toString(0),
-			highPrice: high_price.toString(0),
+			lowPrice: least_of(first_evaluated_example.price, ...other_prices).toString(0),
+			highPrice: greatest_of(first_evaluated_example.price, ...other_prices).toString(0),
 			offerCount: offers.length,
 			offers,
 		},
 	}
 }
 
-export const render_service_metadata_html_snippet = (params: {
-	company: Pick<Company<any, any, any>, 'company_name' | 'structured_data_provider_url' | 'provider_type'>
-	service: Service<any>
-}): string => {
+export const render_service_metadata_html_snippet = <EstimateArgs>(
+	params: ServiceJsonLdArguments<EstimateArgs>,
+): string => {
 	const escaped_json = JSON.stringify(generate_service_json_ld(params), null, 2).replaceAll('</', '<\\/')
 
 	return `<script type="application/ld+json">\n${escaped_json}\n</script>\n`

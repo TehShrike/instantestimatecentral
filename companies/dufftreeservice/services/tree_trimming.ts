@@ -4,6 +4,7 @@ import { exact, is_boolean, object, one_of, type Validator } from '#lib/validato
 import type { FinancialNumber } from 'financial-number'
 import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
+import type { NonEmptyArray } from '#lib/array.ts'
 
 const MINIMUM_PRICE = fnum('700')
 
@@ -168,7 +169,7 @@ export const default_pricing_args: TreeTrimmingPricingArguments = {
 	trim_type: 'normal',
 }
 
-export const structured_data_pricing_examples: readonly TreeTrimmingPricingArguments[] = [
+export const structured_data_pricing_examples: NonEmptyArray<TreeTrimmingPricingArguments> = [
 	{
 		tree_diameter: '6-10 inches',
 		pruned_by_arborist_recently: false,

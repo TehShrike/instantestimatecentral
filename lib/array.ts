@@ -1,3 +1,5 @@
+export type NonEmptyArray<Item> = readonly [Item, ...Item[]]
+
 export const for_each = <T>(arr: readonly T[], fn: (item: T, index: number) => void) => {
 	let i = 0,
 		len = arr.length
