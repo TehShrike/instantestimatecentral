@@ -18,7 +18,12 @@
 		current_tab_identifier?: Identifier | null
 	} = $props()
 
-	const selected_tab_index = $derived(Math.max(0, tabs.findIndex((tab) => tab.identifier === current_tab_identifier)))
+	const selected_tab_index = $derived(
+		Math.max(
+			0,
+			tabs.findIndex((tab) => tab.identifier === current_tab_identifier),
+		),
+	)
 
 	const selected_tab = $derived(current_tab_identifier === null ? null : tabs[selected_tab_index])
 

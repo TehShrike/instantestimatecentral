@@ -1,0 +1,10 @@
+{
+	"extends": "./tsconfig.json",
+	"include": ["embed/**/*.ts", "embed/**/*.svelte", "lib/**/*.ts", "lib/**/*.svelte", "companies/**/*.ts"],
+	"compilerOptions": {
+		"paths": {
+			"#lib/*": ["./lib/*"],
+			"#companies/*": ["./companies/*"]
+		}
+	}
+}

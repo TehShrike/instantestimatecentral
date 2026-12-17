@@ -2,11 +2,12 @@ import { test } from 'node:test'
 import * as assert from 'node:assert'
 import fnum from '#lib/fnum.ts'
 import dufftreeservice from '#companies/dufftreeservice/index.ts'
+import type { Service } from '#companies/companies.js'
 import { for_each, map } from '#lib/array.ts'
 import { generate_service_json_ld, render_service_metadata_html_snippet } from './generate_service_metadata.ts'
 
 test('generate_service_json_ld builds valid Schema.org Service markup from each service structured_data_pricing_examples', () => {
-	for_each(Object.entries(dufftreeservice.services), ([service_slug, service]) => {
+	for_each<[string, Service<any>]>(Object.entries(dufftreeservice.services), ([service_slug, service]) => {
 		for_each(service.structured_data_pricing_examples, (args, index) => {
 			assert.ok(
 				service.validator.is_valid(args),

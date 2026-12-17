@@ -2,7 +2,6 @@
 	"include": [
 		"shared/**/*.ts",
 		"shared/**/*.svelte",
-		"worker/**/*.ts",
 		"./*.ts"
 	],
 	"exclude": ["node_modules/**", "build/**"],

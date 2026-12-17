@@ -23,7 +23,7 @@
 		"autoformat": "prettier --write 'embed/**/*.{ts,svelte}' 'lib/**/*.{ts,svelte}' 'companies/**/*.{ts,svelte}' 'worker/**/*.{ts,svelte}'",
 		"regenerate_worker_types": "wrangler types ./worker/worker_types.d.ts",
 		"test": "run-p test:*",
-		"test:types:svelte": "svelte-check --no-tsconfig --fail-on-warnings",
+		"test:types:svelte": "svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings",
 		"test:types:worker": "tsc -p worker --noEmit",
 		"test:types:everything_else": "tsc --noEmit",
 		"test:types": "run-s -c test:types:*",
