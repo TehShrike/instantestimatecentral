@@ -1,11 +1,12 @@
 import fnum, { greatest_of } from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
-import type { PricingResult } from '#companies/companies.js'
+import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
 import { assert_never } from '#lib/assert.ts'
 
 export const service_name = 'Limb removal'
+export const structured_data_service_type = 'Tree Limb Removal'
 
 const MINIMUM_PRICE = fnum('700')
 
@@ -193,10 +194,60 @@ export const default_pricing_args: LimbRemovalPricingArguments = {
 	easy_to_haul_out: true,
 }
 
+export const structured_data_pricing_examples: readonly LimbRemovalPricingArguments[] = [
+	default_pricing_args,
+	{
+		is_it_broken: false,
+		limb_diameter: '6-9 inches',
+		distance_from_ground: '15-20 feet',
+		branches_over_something: false,
+		easy_to_haul_out: true,
+	},
+	{
+		is_it_broken: true,
+		limb_diameter: '6-9 inches',
+		distance_from_ground: 'higher than 20 feet',
+		branches_over_something: true,
+		easy_to_haul_out: true,
+	},
+	{
+		is_it_broken: false,
+		limb_diameter: '10-13 inches',
+		distance_from_ground: 'higher than 20 feet',
+		branches_over_something: true,
+		easy_to_haul_out: false,
+	},
+	{
+		is_it_broken: true,
+		limb_diameter: '14+ inches',
+		distance_from_ground: 'higher than 20 feet',
+		branches_over_something: true,
+		easy_to_haul_out: false,
+	},
+]
+
+export const structured_data_example_argument_descriptions = (args: LimbRemovalPricingArguments): OfferDescription => {
+	const qualifiers = [
+		`${args.limb_diameter} limb`,
+		args.distance_from_ground,
+		...(args.is_it_broken ? ['broken'] : []),
+		...(args.branches_over_something ? ['over structure'] : []),
+		...(args.easy_to_haul_out ? [] : ['difficult haul-out']),
+	]
+
+	return {
+		name: `Limb Removal (${qualifiers.join(', ')})`,
+		description: `Limb diameter: ${args.limb_diameter}; height from ground: ${args.distance_from_ground}; broken limb: ${args.is_it_broken ? 'yes' : 'no'}; branches over structure: ${args.branches_over_something ? 'yes' : 'no'}; easy to haul out: ${args.easy_to_haul_out ? 'yes' : 'no'}`,
+	}
+}
+
 export default {
 	pricing,
 	validator,
 	service_name,
+	structured_data_service_type,
 	render_html,
 	default_pricing_args,
+	structured_data_pricing_examples,
+	structured_data_example_argument_descriptions,
 } as const

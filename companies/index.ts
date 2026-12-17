@@ -1,6 +1,10 @@
-import { type Validator } from '#lib/validator/json_validator.ts'
-import { type DomainNameToCompany } from '#companies/companies.js'
+import type { Validator } from '#lib/validator/json_validator.ts'
+import type { DomainNameToCompany } from '#companies/companies.js'
 import dufftreeservice from './dufftreeservice/index.ts'
+
+export const companies = {
+	dufftreeservice,
+} as const satisfies DomainNameToCompany
 
 const domain_to_company_map = {
 	'dufftreeservice.com': dufftreeservice,

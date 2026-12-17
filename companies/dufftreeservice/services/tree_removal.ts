@@ -1,12 +1,13 @@
 import fnum, { greatest_of } from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
-import type { PricingResult } from '#companies/companies.js'
+import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
 
 const MINIMUM_PRICE = fnum('700')
 
 export const service_name = 'Tree Removal'
+export const structured_data_service_type = 'Tree Removal'
 
 type TreeDiameter = '6-10 inches' | '11-15 inches' | '16-20 inches' | '21-25 inches' | '26-32 inches' | '33-40 inches'
 
@@ -43,10 +44,7 @@ export const pricing = ({
 
 	const original_price = greatest_of(
 		MINIMUM_PRICE,
-		subtotal
-			.plus(branches_over_something_increase)
-			.plus(fence_increase)
-			.plus(not_adjacent_to_street_increase),
+		subtotal.plus(branches_over_something_increase).plus(fence_increase).plus(not_adjacent_to_street_increase),
 	)
 
 	const price_after_inflation = inflation_calculator(original_price)
@@ -138,10 +136,55 @@ export const default_pricing_args: TreeRemovalPricingArguments = {
 	adjacent_to_street_or_alley: true,
 }
 
+export const structured_data_pricing_examples: readonly TreeRemovalPricingArguments[] = [
+	{
+		tree_diameter: '6-10 inches',
+		branches_over_something: 'nothing underneath',
+		fence: 'no',
+		adjacent_to_street_or_alley: true,
+	},
+	default_pricing_args,
+	{
+		tree_diameter: '16-20 inches',
+		branches_over_something: 'some branches over something',
+		fence: 'no',
+		adjacent_to_street_or_alley: true,
+	},
+	{
+		tree_diameter: '26-32 inches',
+		branches_over_something: 'some branches over something',
+		fence: 'single gate',
+		adjacent_to_street_or_alley: false,
+	},
+	{
+		tree_diameter: '33-40 inches',
+		branches_over_something: 'all big branches are over something',
+		fence: 'single gate',
+		adjacent_to_street_or_alley: false,
+	},
+]
+
+export const structured_data_example_argument_descriptions = (args: TreeRemovalPricingArguments): OfferDescription => {
+	const qualifiers = [
+		`${args.tree_diameter} diameter`,
+		...(args.branches_over_something === 'nothing underneath' ? [] : [args.branches_over_something]),
+		...(args.fence === 'no' ? [] : [`${args.fence} fence`]),
+		...(args.adjacent_to_street_or_alley ? [] : ['not adjacent to street or alley']),
+	]
+
+	return {
+		name: `${service_name} (${qualifiers.join(', ')})`,
+		description: `Trunk diameter: ${args.tree_diameter}; branches over structure: ${args.branches_over_something}; fence: ${args.fence}; adjacent to street or alley: ${args.adjacent_to_street_or_alley ? 'yes' : 'no'}`,
+	}
+}
+
 export default {
 	pricing,
 	validator,
 	service_name,
+	structured_data_service_type,
 	render_html,
 	default_pricing_args,
+	structured_data_pricing_examples,
+	structured_data_example_argument_descriptions,
 } as const

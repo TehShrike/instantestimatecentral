@@ -2,10 +2,11 @@ import fnum from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_number, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { FinancialNumber } from 'financial-number'
-import type { PricingResult } from '#companies/companies.js'
+import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
 
 export const service_name = 'Tree Planting'
+export const structured_data_service_type = 'Tree Planting'
 
 type TreeSize = '1 gallon' | '3 gallons' | '7 gallons' | '15 gallons'
 
@@ -79,10 +80,33 @@ export const default_pricing_args: TreePlantingPricingArguments = {
 	number_of_trees: 1,
 }
 
+export const structured_data_pricing_examples: readonly TreePlantingPricingArguments[] = [
+	{ tree_size: '1 gallon', number_of_trees: 1 },
+	default_pricing_args,
+	{ tree_size: '7 gallons', number_of_trees: 1 },
+	{ tree_size: '15 gallons', number_of_trees: 1 },
+	{ tree_size: '7 gallons', number_of_trees: 3 },
+]
+
+export const structured_data_example_argument_descriptions = (args: TreePlantingPricingArguments): OfferDescription => {
+	const tree_label = args.number_of_trees === 1 ? 'tree' : 'trees'
+
+	return {
+		name: `${service_name} (${args.number_of_trees} ${tree_label}, ${args.tree_size})`,
+		description:
+			args.number_of_trees === 1
+				? `Container size: ${args.tree_size}; quantity: 1 tree`
+				: `Container size: ${args.tree_size}; quantity: ${args.number_of_trees} trees (includes multi-tree discount)`,
+	}
+}
+
 export default {
 	pricing,
 	validator,
 	service_name,
+	structured_data_service_type,
 	render_html,
 	default_pricing_args,
+	structured_data_pricing_examples,
+	structured_data_example_argument_descriptions,
 } as const

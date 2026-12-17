@@ -2,12 +2,13 @@ import fnum, { greatest_of } from '#lib/fnum.ts'
 import round_estimate_price from '#lib/estimate_price_rounder.ts'
 import { exact, is_boolean, object, one_of, type Validator } from '#lib/validator/json_validator.ts'
 import type { FinancialNumber } from 'financial-number'
-import type { PricingResult } from '#companies/companies.js'
+import type { OfferDescription, PricingResult } from '#companies/companies.js'
 import inflation_calculator from './inflation_calculator.ts'
 
 const MINIMUM_PRICE = fnum('700')
 
 export const service_name = 'Tree Trimming'
+export const structured_data_service_type = 'Tree Trimming and Pruning'
 
 type TreeDiameter = '6-10 inches' | '11-15 inches' | '16-20 inches' | '21-25 inches' | '26-32 inches' | '33-40 inches'
 
@@ -167,10 +168,60 @@ export const default_pricing_args: TreeTrimmingPricingArguments = {
 	trim_type: 'normal',
 }
 
+export const structured_data_pricing_examples: readonly TreeTrimmingPricingArguments[] = [
+	{
+		tree_diameter: '6-10 inches',
+		pruned_by_arborist_recently: false,
+		raise_canopy: false,
+		tree_variety: 'other',
+		trim_type: 'just the necessities',
+	},
+	default_pricing_args,
+	{
+		tree_diameter: '16-20 inches',
+		pruned_by_arborist_recently: false,
+		raise_canopy: true,
+		tree_variety: 'other',
+		trim_type: 'normal',
+	},
+	{
+		tree_diameter: '26-32 inches',
+		pruned_by_arborist_recently: false,
+		raise_canopy: false,
+		tree_variety: 'oak',
+		trim_type: 'normal',
+	},
+	{
+		tree_diameter: '33-40 inches',
+		pruned_by_arborist_recently: false,
+		raise_canopy: true,
+		tree_variety: 'oak',
+		trim_type: 'premium',
+	},
+]
+
+export const structured_data_example_argument_descriptions = (args: TreeTrimmingPricingArguments): OfferDescription => {
+	const qualifiers = [
+		`${args.tree_diameter} diameter`,
+		`${args.trim_type} trim`,
+		...(args.tree_variety === 'other' ? [] : [args.tree_variety]),
+		...(args.raise_canopy ? ['raise canopy'] : []),
+		...(args.pruned_by_arborist_recently ? ['pruned recently'] : []),
+	]
+
+	return {
+		name: `${service_name} (${qualifiers.join(', ')})`,
+		description: `Trunk diameter: ${args.tree_diameter}; trim type: ${args.trim_type}; tree variety: ${args.tree_variety}; raise canopy: ${args.raise_canopy ? 'yes' : 'no'}; pruned by arborist recently: ${args.pruned_by_arborist_recently ? 'yes' : 'no'}`,
+	}
+}
+
 export default {
 	pricing,
 	validator,
 	service_name,
+	structured_data_service_type,
 	render_html,
 	default_pricing_args,
+	structured_data_pricing_examples,
+	structured_data_example_argument_descriptions,
 } as const

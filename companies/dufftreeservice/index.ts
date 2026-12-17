@@ -2,7 +2,8 @@ import limb_removal from './services/limb_removal.ts'
 import tree_removal from './services/tree_removal.ts'
 import tree_trimming from './services/tree_trimming.ts'
 import tree_planting from './services/tree_planting.ts'
-import { type Company, type ServiceNameToService, type Service } from '#companies/companies.js'
+import type { Company, ServiceNameToService } from '#companies/companies.js'
+import type { SchemaProviderType } from '#lib/metadata/provider_type.ts'
 import object_key_validator from '#lib/validator/object_key_validator.ts'
 import * as jv from '#lib/validator/json_validator.ts'
 
@@ -14,6 +15,10 @@ export const services = {
 } as const satisfies ServiceNameToService<string, any>
 
 export const service_name_validator = object_key_validator(services)
+
+export const provider_type: SchemaProviderType = 'HomeAndConstructionBusiness'
+
+export const structured_data_provider_url = 'https://dufftreeservice.com/'
 
 const contact_validator = jv.object({
 	name: jv.is_string,
@@ -30,7 +35,13 @@ const company: Company<ServiceProgrammaticName, typeof services, ContactForm> = 
 	services,
 	service_name_validator,
 	company_name: 'Duff Tree Service',
-	recipient_email_address: ['andrew@dufftreeservice.com', 'office@dufftreeservice.com', 'josh@instantestimatecentral.com'],
+	structured_data_provider_url,
+	provider_type,
+	recipient_email_address: [
+		'andrew@dufftreeservice.com',
+		'office@dufftreeservice.com',
+		'josh@instantestimatecentral.com',
+	],
 	contact_validator: contact_validator,
 	render_subject: (service, price) =>
 		`🌲💰${price.rounded_price_after_inflation.toString(0)}$🌳 ${service.service_name} estimate request`,
