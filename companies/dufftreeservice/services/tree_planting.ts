@@ -83,10 +83,11 @@ export const default_pricing_args: TreePlantingPricingArguments = {
 
 export const structured_data_pricing_examples: NonEmptyArray<TreePlantingPricingArguments> = [
 	{ tree_size: '1 gallon', number_of_trees: 1 },
-	default_pricing_args,
+	{ tree_size: '3 gallons', number_of_trees: 1 },
 	{ tree_size: '7 gallons', number_of_trees: 1 },
 	{ tree_size: '15 gallons', number_of_trees: 1 },
 	{ tree_size: '7 gallons', number_of_trees: 3 },
+	{ tree_size: '7 gallons', number_of_trees: 6 },
 ]
 
 export const structured_data_example_argument_descriptions = (args: TreePlantingPricingArguments): OfferDescription => {
